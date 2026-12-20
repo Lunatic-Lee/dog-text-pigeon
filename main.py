@@ -1,41 +1,32 @@
-"""Dog text one-liner entry.
+"""make.fun entry: the funniest text your dog would send you.
 
-The funniest text your dog would send you. ``main()`` validates the entry,
-writes it verbatim (no trailing newline) to ``/output/entry.txt``, reads it
-back to confirm the round trip, then prints the entry and its character
-count so the result can be verified end to end.
+Writes the single-line entry to /output/entry.txt and verifies it.
 """
 
+import os
 from pathlib import Path
 
-MAX_ENTRY_LENGTH = 160
-
 ENTRY = "Left the dead pigeon on the porch untouched. It's still warm, so you have until five."
+MAX_ENTRY_LENGTH = 160
+OUTPUT_PATH = Path("/output/entry.txt")
+
+
+def validate(text: str) -> None:
+    assert text == text.strip(), "entry must not have leading or trailing whitespace"
+    assert "\n" not in text and "\r" not in text, "entry must be a single line"
+    assert 1 <= len(text) <= MAX_ENTRY_LENGTH, "entry length is out of range"
+    text.encode("utf-8")
 
 
 def main() -> None:
-    assert isinstance(ENTRY, str), "ENTRY must be a string"
-    assert ENTRY, "ENTRY must not be empty"
-    assert "\n" not in ENTRY and "\r" not in ENTRY, "ENTRY must be a single line"
-    assert 1 <= len(ENTRY) <= MAX_ENTRY_LENGTH, (
-        f"ENTRY must be 1-{MAX_ENTRY_LENGTH} characters, got {len(ENTRY)}"
-    )
-    assert ENTRY == ENTRY.strip(), "ENTRY must not have leading or trailing whitespace"
-    try:
-        ENTRY.encode("utf-8")
-    except UnicodeEncodeError as exc:
-        raise AssertionError(f"ENTRY must be UTF-8 encodable: {exc}") from exc
-
-    out_dir = Path("/output")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / "entry.txt"
-    target.write_text(ENTRY, encoding="utf-8")
-
-    round_trip = target.read_text(encoding="utf-8")
-    assert round_trip == ENTRY, "round-trip read-back does not match ENTRY"
-
+    validate(ENTRY)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(ENTRY, encoding="utf-8")
+    os.chmod(OUTPUT_PATH, 0o644)
+    written = OUTPUT_PATH.read_text(encoding="utf-8")
+    assert written == ENTRY, "written entry does not match ENTRY"
     print(ENTRY)
-    print(len(ENTRY))
+    print(f"{len(ENTRY)} characters")
 
 
 if __name__ == "__main__":
